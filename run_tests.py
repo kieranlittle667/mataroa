@@ -35,4 +35,9 @@ from django.core.management import call_command
 
 call_command("check")
 call_command("makemigrations", "--check", "--dry-run", verbosity=1)
-call_command("test", "categories", "posttags", verbosity=2, interactive=False)
+call_command(
+    "test",
+    *(sys.argv[1:] or ["categories", "posttags", "selfhost"]),
+    verbosity=2,
+    interactive=False,
+)

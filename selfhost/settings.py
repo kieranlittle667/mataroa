@@ -1,7 +1,13 @@
 from mataroa.settings import *
 import os
-ALLOWED_HOSTS = ['blogtest.kieranl.me']
-CSRF_TRUSTED_ORIGINS = ['https://blogtest.kieranl.me']
+# Each independent instance supplies its canonical hostname through DOMAIN.
+from django.core.validators import validate_domain_name
+SELFHOST_DOMAIN = os.getenv('DOMAIN', 'blogtest.kieranl.me').strip().lower()
+validate_domain_name(SELFHOST_DOMAIN)
+SELFHOST_BLOG_USERNAME = os.getenv('SELFHOST_BLOG_USERNAME', 'paige')
+CANONICAL_HOST = SELFHOST_DOMAIN
+ALLOWED_HOSTS = [SELFHOST_DOMAIN]
+CSRF_TRUSTED_ORIGINS = ['https://' + SELFHOST_DOMAIN]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_DOMAIN = None
@@ -26,3 +32,6 @@ PASSWORD_RESET_TIMEOUT = 86400
 INSTALLED_APPS = [*INSTALLED_APPS, "categories.apps.CategoriesConfig"]
 
 INSTALLED_APPS = [*INSTALLED_APPS, "posttags.apps.PostTagsConfig"]
+
+SELFHOST_REDIRECTS_FILE = os.getenv("SELFHOST_REDIRECTS_FILE", "")
+MIDDLEWARE.insert(1, "selfhost.middleware.wordpress_redirects")
