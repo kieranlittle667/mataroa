@@ -1,0 +1,49 @@
+name: mataroa
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mataroa
+      POSTGRES_USER: mataroa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      TZ: Europe/London
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U mataroa -d mataroa']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+  web:
+    image: local/mataroa:v1.5-selfhost2-categories
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: selfhost.settings
+      TZ: Europe/London
+    command: ['/app/.venv/bin/gunicorn', '--bind=0.0.0.0:8000', '--workers=2', '--timeout=60', '--error-logfile=-', 'mataroa.wsgi:application']
+    volumes:
+      - ./media:/app/media
+    networks:
+      database:
+      proxy:
+        aliases: [mataroa-web]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, /app/.venv/bin/python, -c, "import urllib.request; r=urllib.request.Request('http://127.0.0.1:8000/healthz',headers={'Host':'blogtest.kieranl.me','X-Forwarded-Proto':'https'}); urllib.request.urlopen(r,timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  database: {internal: true}
+  proxy: {external: true}
+volumes:
+  postgres:

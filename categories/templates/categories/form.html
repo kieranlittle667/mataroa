@@ -1,0 +1,14 @@
+{% extends 'main/layout.html' %}
+{% block title %}{% if object %}Edit category{% else %}Create category{% endif %}{% endblock %}
+{% block content %}
+<main>
+    <h1>{% if object %}Edit category{% else %}Create category{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save category</button>
+    </form>
+    {% if object %}<p>Renaming this category keeps its existing URL: {{ object.get_absolute_url }}</p>{% endif %}
+    <p><a href="{% url 'categories:manage' %}">Back to categories</a></p>
+</main>
+{% endblock %}

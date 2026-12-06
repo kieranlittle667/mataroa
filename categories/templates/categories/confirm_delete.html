@@ -1,0 +1,13 @@
+{% extends 'main/layout.html' %}
+{% block title %}Delete category{% endblock %}
+{% block content %}
+<main>
+    <h1>Delete {{ object.name }}?</h1>
+    <p>Deleting this category removes it from posts. The posts themselves will remain.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Delete category</button>
+    </form>
+    <p><a href="{% url 'categories:manage' %}">Cancel</a></p>
+</main>
+{% endblock %}

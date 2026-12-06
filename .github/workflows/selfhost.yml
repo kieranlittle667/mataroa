@@ -1,0 +1,38 @@
+name: Self-hosted categories checks
+on:
+  push:
+    branches: [selfhost]
+  pull_request:
+    branches: [selfhost]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.11'
+      - run: uv sync --frozen --all-groups
+      - name: Category tests against PostgreSQL 17
+        run: uv run --no-sync python run_tests.py
+        env:
+          SELFHOST_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - name: Existing self-hosting regression checks
+        run: uv run --no-sync python run_regression.py
+      - name: Build the self-hosted image without publishing
+        run: docker build -t mataroa-selfhost:check .

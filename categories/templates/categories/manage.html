@@ -1,0 +1,19 @@
+{% extends 'main/layout.html' %}
+{% block title %}Manage categories{% endblock %}
+{% block content %}
+<main>
+    <h1>Manage categories</h1>
+    <p><a href="{% url 'categories:create' %}">Create a category</a></p>
+    <p>Choose categories in the post editor. Posts can belong to more than one category. Public category pages show only published posts.</p>
+    <ul>
+        {% for category in categories %}
+        <li>
+            {{ category.name }} — {{ category.post_count }} post{{ category.post_count|pluralize }} assigned.
+            <a href="{% url 'categories:edit' category.pk %}">Edit {{ category.name }}</a> |
+            <a href="{% url 'categories:delete' category.pk %}">Delete {{ category.name }}</a>
+            {% if category.published_count %}| <a href="{{ category.get_absolute_url }}">View {{ category.name }}</a>{% else %} — Not public yet.{% endif %}
+        </li>
+        {% empty %}<li>No categories yet.</li>{% endfor %}
+    </ul>
+</main>
+{% endblock %}

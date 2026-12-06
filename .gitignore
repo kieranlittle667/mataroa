@@ -22,3 +22,14 @@ docker-compose.override.yml
 
 # deployment generated files
 /deploy/generated/
+
+# Self-hosted instance data and test output
+.env
+.env.*
+!.env.example
+work/
+media/
+backups/
+*.dump
+*.sqlite3
+validation-results.json

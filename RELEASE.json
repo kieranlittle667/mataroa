@@ -1,0 +1,6 @@
+{
+  "upstream_release": "v1.5",
+  "upstream_commit": "5e700732ea948354628d328987a039f9352980f3",
+  "adapter": "selfhost2-categories",
+  "category_schema": "categories.0001_initial"
+}

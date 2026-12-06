@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.repository == 'mataroablog/mataroa'
     runs-on: ubuntu-24.04
 
     steps:
