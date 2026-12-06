@@ -27,6 +27,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.9.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check tag selector JavaScript syntax
+        run: node --check posttags/templates/posttags/tag-selector.js
       - run: uv sync --frozen --all-groups
       - name: Category, tag and coexistence tests against PostgreSQL 17
         run: uv run --no-sync python run_tests.py

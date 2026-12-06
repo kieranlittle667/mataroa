@@ -471,6 +471,42 @@ class TagTests(TestCase):
         response = self.get("/dashboard/tags/new/")
         self.assertNotContains(response, "<script")
 
+    def test_editor_has_progressive_accessible_search_without_a_submitted_search_field(
+        self,
+    ):
+        response = self.get("/blog/published/edit/")
+        self.assertContains(
+            response, '<label for="tag-search">Search tags</label>', html=True
+        )
+        self.assertContains(response, '<div id="tag-search-controls" hidden>')
+        self.assertContains(response, 'aria-controls="id_tags"')
+        self.assertContains(response, 'aria-live="polite"')
+        self.assertContains(response, 'id="tag-search-clear"')
+        self.assertNotContains(response, 'name="tag-search"')
+        self.assertContains(response, "Selected tags remain visible.")
+
+    def test_large_library_renders_native_checkboxes_and_preserves_selected_tags(self):
+        Tag.objects.bulk_create(
+            [
+                Tag(owner=self.owner, name=f"Topic {number:04}", slug=f"topic-{number}")
+                for number in range(1186)
+            ]
+        )
+        response = self.get("/blog/published/edit/")
+        self.assertEqual(len(response.context["form"].fields["tags"].queryset), 1187)
+        self.assertContains(response, 'name="tags"', count=1187)
+        self.assertEqual(list(response.context["form"].initial["tags"]), [self.tag])
+
+    def test_invalid_editor_submission_retains_tag_selection(self):
+        response = self.post_form(
+            "/blog/published/edit/", self.post_data(title="", tags=[self.tag.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context["form"].data.getlist("tags")), [str(self.tag.pk)]
+        )
+        self.assertEqual(list(self.post.tags.all()), [self.tag])
+
 
 class AdditiveMigrationTests(TransactionTestCase):
     def test_migration_forward_and_reverse_preserve_existing_blog_data(self):

@@ -145,7 +145,7 @@ Creating/pushing this fork does not change the running site, DNS or NPM.
 Manage tags at /dashboard/tags/. A post may have multiple tags and categories or
 neither. Create tags from the dashboard, then use the native checkbox selections
 in the post editor. Rename keeps the tag URL stable; deleting a tag keeps posts,
-comments, images and category assignments. No automatic tags or JavaScript.
+comments, images and category assignments. No automatic tags. A small dependency-free script filters the native checkboxes.
 The public /tags/ index and /tags/<slug>/ archive only expose published posts;
 draft-only, future-only and empty tags are hidden even when their URL is guessed.
 Tag API uses bearer authentication, owner-scoped identifiers and JSON errors.
@@ -158,10 +158,15 @@ The server remains pinned to its previously approved commit until a new commit
 and deployment are explicitly approved. Tags add no jobs, email or auto deployment.
 
 
-### Large tag libraries
+### Searchable tag selection
 
-The initial editor uses native checkboxes with full tag names and requires no
-JavaScript. A collection of over a thousand tags produces a long list. Before
-importing a large WordPress library, plan a searchable selection interface that
-retains all selected tags when filtering. That UI enhancement is separate from
-this first version; no tag names or assignments are discarded or shortened here.
+Search tags filters the native checkboxes by name without a network request.
+Selected tags remain visible and checked even when they do not match the search.
+Clearing search or pressing Escape restores the full list. Enter in the search
+field does not submit the post. A polite status announces matches and selected
+counts. A focused checkbox stays visible while it is being deselected.
+The search field is not submitted; normal checked tag IDs remain the source of
+truth. Without JavaScript the search controls stay hidden and all native choices
+are usable. No dependencies, tag creation, content changes or database changes
+are introduced by filtering. Names are matched case-insensitively as text, without
+inserting tag names as HTML.
