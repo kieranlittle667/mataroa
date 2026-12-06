@@ -19,7 +19,7 @@ services:
     logging:
       options: {max-size: 10m, max-file: '3'}
   web:
-    image: local/mataroa:v1.5-selfhost2-categories
+    image: local/mataroa:v1.5-selfhost3-categories-tags
     build: .
     restart: unless-stopped
     env_file: .env

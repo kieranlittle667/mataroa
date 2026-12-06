@@ -15,7 +15,7 @@ with (dest/'backup.lock').open('w') as lock:
     os.replace(tmp,target)
     cfg=dest/(stamp+'.config.tar.gz')
     with tarfile.open(cfg,'w:gz') as tar:
-        for name in ['.env','compose.yml','Dockerfile','selfhost','categories','category_patch.py','build_patch.py','backup.py','bootstrap_account.py','README.md','media']:
+        for name in ['.env','compose.yml','Dockerfile','selfhost','categories','posttags','category_patch.py','tags_patch.py','build_patch.py','backup.py','bootstrap_account.py','README.md','FORK.md','RELEASE.json','fork-source.tar.gz','media']:
             if (base/name).exists():tar.add(base/name,arcname=name)
     with tarfile.open(cfg) as tar:assert '.env' in tar.getnames()
     for old in sorted(dest.glob('*.dump'),reverse=True)[7:]:

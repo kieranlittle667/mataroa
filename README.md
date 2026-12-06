@@ -1,4 +1,4 @@
-> This is the self-hosted categories branch for kieranlittle667/mataroa.
+> This is the self-hosted categories and tags branch for kieranlittle667/mataroa.
 > See [SELFHOST.md](SELFHOST.md) for custom behavior, tests, deployment and upstream updates.
 > Email is disabled. Fork workflows test and build only; they do not deploy.
 

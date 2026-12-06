@@ -14,5 +14,7 @@
 !categories/**
 !build_patch.py
 !category_patch.py
+!posttags/**
+!tags_patch.py
 **/__pycache__
 **/*.pyc

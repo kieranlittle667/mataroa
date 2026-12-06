@@ -1,5 +1,7 @@
 from django import forms
+
 from main.models import Post
+from posttags.models import Tag
 
 from .models import Category
 
@@ -36,6 +38,14 @@ class PostCategoryForm(forms.ModelForm):
         ),
     )
 
+    tags = forms.ModelMultipleChoiceField(
+        queryset=Tag.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(
+            attrs={"aria-describedby": "tags-help tags-errors"}
+        ),
+    )
+
     class Meta:
         model = Post
         fields = ["title", "published_at", "body"]
@@ -43,7 +53,9 @@ class PostCategoryForm(forms.ModelForm):
     def __init__(self, *args, owner, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["categories"].queryset = Category.objects.filter(owner=owner)
+        self.fields["tags"].queryset = Tag.objects.filter(owner=owner)
         if self.instance.pk:
+            self.initial["tags"] = self.instance.tags.filter(owner=owner)
             self.initial["categories"] = self.instance.categories.filter(owner=owner)
 
 

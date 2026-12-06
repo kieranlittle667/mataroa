@@ -1,0 +1,14 @@
+{% extends 'main/layout.html' %}
+{% block title %}{% if object %}Edit tag{% else %}Create tag{% endif %}{% endblock %}
+{% block content %}
+<main>
+    <h1>{% if object %}Edit tag{% else %}Create tag{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save tag</button>
+    </form>
+    {% if object %}<p>Renaming this tag keeps its existing URL: {{ object.get_absolute_url }}</p>{% endif %}
+    <p><a href="{% url 'posttags:manage' %}">Back to tags</a></p>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'main/layout.html' %}
+{% block title %}Tags — {{ blog_user.blog_title }}{% endblock %}
+{% block content %}
+<main>
+    <nav aria-label="Blog navigation"><a href="{% url 'index' %}">All posts</a></nav>
+    <h1>Tags</h1>
+    <ul>
+        {% for tag in tags %}
+        <li><a href="{{ tag.get_absolute_url }}">{{ tag.name }}</a> — {{ tag.published_count }} post{{ tag.published_count|pluralize }}</li>
+        {% empty %}<li>No tags with published posts yet.</li>{% endfor %}
+    </ul>
+</main>
+{% endblock %}

@@ -1,9 +1,9 @@
-name: Self-hosted categories checks
+name: Self-hosted categories and tags checks
 on:
   push:
-    branches: [selfhost]
+    branches: [selfhost, post-tags]
   pull_request:
-    branches: [selfhost]
+    branches: [selfhost, post-tags]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
         with:
           version: '0.9.11'
       - run: uv sync --frozen --all-groups
-      - name: Category tests against PostgreSQL 17
+      - name: Category, tag and coexistence tests against PostgreSQL 17
         run: uv run --no-sync python run_tests.py
         env:
           SELFHOST_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres

@@ -7,8 +7,10 @@ from prepare_test_app import prepare
 app = prepare(p)
 shutil.copytree(p / "selfhost", app / "selfhost", dirs_exist_ok=True)
 shutil.copytree(p / "categories", app / "categories", dirs_exist_ok=True)
+shutil.copytree(p / "posttags", app / "posttags", dirs_exist_ok=True)
 subprocess.run([sys.executable, str(p / "build_patch.py")], cwd=app, check=True)
 subprocess.run([sys.executable, str(p / "category_patch.py")], cwd=app, check=True)
+subprocess.run([sys.executable, str(p / "tags_patch.py")], cwd=app, check=True)
 sys.path.insert(0, str(app))
 os.chdir(app)
 os.environ.update(

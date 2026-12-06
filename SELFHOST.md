@@ -1,4 +1,4 @@
-# Self-hosted Mataroa with categories
+# Self-hosted Mataroa with categories and tags
 
 This branch maintains the single-blog deployment at https://blogtest.kieranl.me/.
 Base: Mataroa v1.5, commit 5e700732ea948354628d328987a039f9352980f3.
@@ -14,11 +14,13 @@ The inherited AGPL-3.0 license and upstream history are retained.
 - Dashboard category management and category checkboxes in post forms.
 - Public category lists and archives show published posts only.
 - Owner-scoped category API, with existing upstream API schemas unchanged.
-- Additive categories.0001_initial migration; full DB backups preserve assignments.
+- Independent post tags with native editor checkboxes, dashboard management and published-post archives.
+- Owner-scoped /api/tags/ and /api/posts/<slug>/tags/ endpoints.
+- Additive categories.0001_initial and posttags.0001_initial migrations; full DB backups preserve both assignments.
 
-The deployed selfhost and categories Python/templates are copied unchanged into
-this fork. The Dockerfile reads upstream source from the repository root and
-applies the existing assertion-checked build_patch.py and category_patch.py.
+This fork retains the single-blog adaptation and category feature; the local
+post-tags change extends the editor while preserving those existing behaviors. The Dockerfile reads upstream source from the repository root and
+applies the assertion-checked build_patch.py, category_patch.py and tags_patch.py.
 No production content, private configuration, keys or database backups belong here.
 .env.example contains placeholders only. The hostname and author in the adapter
 are intentional deployment-specific configuration; changing domains also requires
@@ -68,9 +70,9 @@ No background monitoring or automatic deployment is configured by this repositor
 1. Read the new upstream release notes and back up the live database/configuration.
 2. Fetch upstream tags: git fetch upstream --tags.
 3. Start a local update branch from selfhost, then merge the reviewed release tag.
-4. Resolve changes while retaining selfhost, categories and both build patches.
+4. Resolve changes while retaining selfhost, categories, posttags and all three build patches.
    Patch anchor assertions deliberately fail if an upstream change needs review.
-5. Run the category and single-blog regression checks, build the Docker image,
+5. Run the category/tag and single-blog regression checks, build the Docker image,
    and rehearse migrations on an isolated PostgreSQL 17 restore of the live DB.
 6. Check draft privacy, category ownership, API behavior, published archives,
    images, login and disabled email. Update RELEASE.json only after validation.
@@ -90,7 +92,7 @@ Use Python 3.13 and uv 0.9.11 with the committed upstream lockfile:
 uv sync --frozen --all-groups
 uv run --no-sync python run_tests.py
 uv run --no-sync python run_regression.py
-docker build -t local/mataroa:v1.5-selfhost2-categories .
+docker build -t local/mataroa:v1.5-selfhost3-categories-tags .
 ```
 
 run_tests.py uses isolated SQLite by default. To exercise PostgreSQL, set
@@ -98,7 +100,7 @@ SELFHOST_TEST_DATABASE_URL to a disposable PostgreSQL URL; Django creates and
 destroys its test database and needs the corresponding database permissions.
 Never point tests at the production database. run_regression.py always uses an
 isolated SQLite file under work/. Both scripts build a patched app under work/.
-The fork workflow runs the 39 category tests on PostgreSQL 17, the existing
+The fork workflow runs the category, tag and coexistence tests on PostgreSQL 17, the existing
 single-blog regression assertions, and a Docker build. It has read-only repository
 permissions and does not publish images or deploy. Inherited deploy/image jobs
 are restricted to the upstream repository identity, so they do not run in this fork.
@@ -106,17 +108,27 @@ are restricted to the upstream repository identity, so they do not run in this f
 ## Deployment layout and backups
 
 The live installation is /opt/mataroa, managed through Servarica's NPM.
-The live compose.yml remains the approved deployment configuration. This repository
-keeps its equivalent as compose.selfhost.yml to distinguish it from upstream's
-local-development docker-compose.yml. It expects the external proxy network and
-local .env. Do not run it casually: its project name is mataroa and its persistent
-volume names refer to the real application when used on Servarica.
+The live compose.yml builds web directly from this fork using a pinned full commit
+hash. The server is currently pinned to 0676f3f4c8bc91ec8658c906300c3db19529ca1b;
+this local post-tags change has not been approved, pushed or deployed yet.
+The selfhost branch is the maintenance line; pushes do not automatically deploy.
 
-For a future reviewed deployment, build from this root. Transfer only the reviewed
-application/configuration changes, retaining the server's .env and persistent DB.
-When staging the backup script's expected layout, install compose.selfhost.yml as
-/opt/mataroa/compose.yml. backup.py remains a server-side script for that layout;
-it is not a script to run against this source checkout.
+compose.selfhost.yml in this checkout is a reference for building from a local
+source tree. Do not overwrite the live server Compose file with it as-is: that
+would discard the server's remote Git context pin. The reference expects the
+external proxy network, local .env and mataroa project/volume names; do not run it
+casually on Servarica or recreate the production database volume.
+
+For a future approved deployment, update only the existing server web build
+context to https://github.com/kieranlittle667/mataroa.git#FULL_APPROVED_COMMIT,
+its OCI revision/version labels and matching image tag. Keep .env, media, networks,
+volumes and database service unchanged. Retain a source archive of that exact
+commit plus backup/configuration and prior image before switching web. Rehearse
+migrations against an isolated PostgreSQL restore, apply only reviewed migrations,
+and check content, dates, categories/tags, privacy, images and disabled email.
+No upstream pushes, automatic pull, background rebuild or deployment is configured.
+backup.py is installed for /opt/mataroa and its live compose.yml, not run against
+this source checkout. See the server's FORK.md for manual build/update commands.
 
 The verified live backup command is sudo python3 /opt/mataroa/backup.py.
 It saves a PostgreSQL custom dump plus protected configuration/source archive,
@@ -126,3 +138,30 @@ Upstream content exports do not include the added category metadata; use full DB
 backups or the category API to preserve category assignments.
 
 Creating/pushing this fork does not change the running site, DNS or NPM.
+
+
+## Post tags
+
+Manage tags at /dashboard/tags/. A post may have multiple tags and categories or
+neither. Create tags from the dashboard, then use the native checkbox selections
+in the post editor. Rename keeps the tag URL stable; deleting a tag keeps posts,
+comments, images and category assignments. No automatic tags or JavaScript.
+The public /tags/ index and /tags/<slug>/ archive only expose published posts;
+draft-only, future-only and empty tags are hidden even when their URL is guessed.
+Tag API uses bearer authentication, owner-scoped identifiers and JSON errors.
+PUT /api/posts/<slug>/tags/ accepts {"tag_ids": [1, 2]}; [] clears tags only.
+Legacy post API edits preserve both tag and category assignments.
+Standard upstream content exports omit the custom category/tag metadata. Full
+PostgreSQL backups retain both. WordPress import/export conversion is a separate
+reviewed change; it is not included in this feature.
+The server remains pinned to its previously approved commit until a new commit
+and deployment are explicitly approved. Tags add no jobs, email or auto deployment.
+
+
+### Large tag libraries
+
+The initial editor uses native checkboxes with full tag names and requires no
+JavaScript. A collection of over a thousand tags produces a long list. Before
+importing a large WordPress library, plan a searchable selection interface that
+retains all selected tags when filtering. That UI enhancement is separate from
+this first version; no tag names or assignments are discarded or shortened here.

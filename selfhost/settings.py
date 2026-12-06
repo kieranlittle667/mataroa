@@ -24,3 +24,5 @@ STORAGES['staticfiles']['BACKEND'] = 'django.contrib.staticfiles.storage.StaticF
 PASSWORD_RESET_TIMEOUT = 86400
 
 INSTALLED_APPS = [*INSTALLED_APPS, "categories.apps.CategoriesConfig"]
+
+INSTALLED_APPS = [*INSTALLED_APPS, "posttags.apps.PostTagsConfig"]

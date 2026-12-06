@@ -1,0 +1,13 @@
+{% extends 'main/layout.html' %}
+{% block title %}Delete tag{% endblock %}
+{% block content %}
+<main>
+    <h1>Delete {{ object.name }}?</h1>
+    <p>Deleting this tag removes it from posts. The posts themselves will remain.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Delete tag</button>
+    </form>
+    <p><a href="{% url 'posttags:manage' %}">Cancel</a></p>
+</main>
+{% endblock %}

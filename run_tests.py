@@ -5,9 +5,9 @@ app = root / "work/app"
 from prepare_test_app import prepare
 
 app = prepare(root)
-for name in ["selfhost", "categories"]:
+for name in ["selfhost", "categories", "posttags"]:
     shutil.copytree(root / name, app / name, dirs_exist_ok=True)
-for name in ["build_patch.py", "category_patch.py"]:
+for name in ["build_patch.py", "category_patch.py", "tags_patch.py"]:
     subprocess.run([sys.executable, str(root / name)], cwd=app, check=True)
 sys.path.insert(0, str(app))
 os.chdir(app)
@@ -35,4 +35,4 @@ from django.core.management import call_command
 
 call_command("check")
 call_command("makemigrations", "--check", "--dry-run", verbosity=1)
-call_command("test", "categories", verbosity=2, interactive=False)
+call_command("test", "categories", "posttags", verbosity=2, interactive=False)

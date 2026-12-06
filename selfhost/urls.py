@@ -20,4 +20,4 @@ def health(request):
         c.execute('SELECT 1')
     return HttpResponse('ok', content_type='text/plain')
 
-urlpatterns = [path('', include('categories.urls')), path('healthz', health), path('dja/', admin.site.urls), re_path(r'^static/(?P<path>.*)$', serve, {'document_root': settings.STATIC_ROOT})] + upstream
+urlpatterns = [path('', include('posttags.urls')), path('', include('categories.urls')), path('healthz', health), path('dja/', admin.site.urls), re_path(r'^static/(?P<path>.*)$', serve, {'document_root': settings.STATIC_ROOT})] + upstream

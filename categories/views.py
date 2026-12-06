@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+
 from main.models import Post
 from main.views import general
 
@@ -45,7 +46,10 @@ class CategoryIndex(ListView):
         return public_categories(self.request.blog_user)
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), "blog_user": self.request.blog_user}
+        return {
+            **super().get_context_data(**kwargs),
+            "blog_user": self.request.blog_user,
+        }
 
 
 class CategoryDetail(ListView):
@@ -72,7 +76,9 @@ class CategoryManage(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return Category.objects.filter(owner=self.request.user).annotate(
-            post_count=Count("posts", filter=Q(posts__owner=self.request.user), distinct=True),
+            post_count=Count(
+                "posts", filter=Q(posts__owner=self.request.user), distinct=True
+            ),
             published_count=Count(
                 "posts",
                 filter=Q(
@@ -135,6 +141,7 @@ class PostCategoryMixin:
         with transaction.atomic():
             response = super().form_valid(form)
             self.object.categories.set(form.cleaned_data["categories"])
+            self.object.tags.set(form.cleaned_data["tags"])
         return response
 
 
@@ -149,5 +156,8 @@ class CategorizedPostUpdate(PostCategoryMixin, general.PostUpdate):
 class CategorizedPostDetail(general.PostDetail):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["post_categories"] = self.object.categories.filter(owner=self.object.owner)
+        context["post_categories"] = self.object.categories.filter(
+            owner=self.object.owner
+        )
+        context["post_tags"] = self.object.tags.filter(owner=self.object.owner)
         return context

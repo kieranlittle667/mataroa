@@ -1,0 +1,14 @@
+{% extends 'main/layout.html' %}
+{% block title %}{{ tag.name }} — {{ blog_user.blog_title }}{% endblock %}
+{% block content %}
+<main>
+    <nav aria-label="Blog navigation"><a href="{% url 'index' %}">All posts</a> | <a href="{% url 'posttags:tag_index' %}">Tags</a></nav>
+    <h1>{{ tag.name }}</h1>
+    {% if tag.description %}<p>{{ tag.description|linebreaksbr }}</p>{% endif %}
+    <ul>
+        {% for post in posts %}
+        <li><a href="{{ post.url_path }}">{{ post.title }}</a> — <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:'F j, Y' }}</time></li>
+        {% endfor %}
+    </ul>
+</main>
+{% endblock %}
