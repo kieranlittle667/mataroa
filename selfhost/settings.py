@@ -35,3 +35,31 @@ INSTALLED_APPS = [*INSTALLED_APPS, "posttags.apps.PostTagsConfig"]
 
 SELFHOST_REDIRECTS_FILE = os.getenv("SELFHOST_REDIRECTS_FILE", "")
 MIDDLEWARE.insert(1, "selfhost.middleware.wordpress_redirects")
+
+# Newsletter delivery is opt-in per independent instance. Other mail remains disabled.
+from django.core.exceptions import ImproperlyConfigured
+from django.core.validators import validate_email
+SELFHOST_MAIL_ENABLED = os.getenv("SELFHOST_MAIL_ENABLED", "false").lower() == "true"
+SELFHOST_NEWSLETTER_BACKEND = "selfhost.mail_backend.EmailBackend"
+SELFHOST_REPLY_TO = os.getenv("SELFHOST_REPLY_TO", "paige@" + CANONICAL_HOST)
+validate_email(SELFHOST_REPLY_TO)
+if SELFHOST_REPLY_TO.rsplit("@", 1)[-1].lower() != CANONICAL_HOST:
+    raise ImproperlyConfigured("Reply-To must use the public blog domain")
+SELFHOST_PRIVACY_VERSION = "2026-12-newsletter-v1"
+EMAIL_HOST = "mail-eu2.smtp2go.com"
+EMAIL_HOST_BROADCASTS = EMAIL_HOST
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 30
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+if SELFHOST_MAIL_ENABLED and not (EMAIL_HOST_USER and EMAIL_HOST_PASSWORD):
+    raise ImproperlyConfigured("Newsletter delivery requires dedicated SMTP credentials")
+INSTALLED_APPS = ["selfhost.apps.SelfhostConfig", *INSTALLED_APPS]
+from django.conf.global_settings import CACHES as DJANGO_DEFAULT_CACHES
+CACHES = globals().get("CACHES", DJANGO_DEFAULT_CACHES).copy()
+CACHES["newsletter"] = {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache", "LOCATION": str(MEDIA_ROOT / ".newsletter-rate-limit"), "TIMEOUT": 3600, "OPTIONS": {"MAX_ENTRIES": 10000}}
+
+SELFHOST_PRIVACY_CONTROLLER_NAME = os.getenv("SELFHOST_PRIVACY_CONTROLLER_NAME", "")
+if SELFHOST_MAIL_ENABLED and not SELFHOST_PRIVACY_CONTROLLER_NAME:
+    raise ImproperlyConfigured("Review and configure the public privacy controller name before activation")

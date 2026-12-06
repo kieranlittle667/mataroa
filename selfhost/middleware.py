@@ -14,7 +14,7 @@ BLOG_VIEWS = {
     'index', 'post_detail', 'post_detail_p', 'post_detail_redir_a',
     'post_detail_redir_b', 'post_update', 'post_delete', 'rss_feed', 'sitemap',
     'comment_create', 'comment_create_author', 'comment_delete', 'comment_approve',
-    'notification_subscribe', 'notification_unsubscribe',
+    'notification_subscribe', 'notification_unsubscribe', 'notification_confirm',
     'notification_unsubscribe_key', 'page_detail', 'page_update', 'page_delete',
 }
 

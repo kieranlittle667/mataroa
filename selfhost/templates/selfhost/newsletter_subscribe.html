@@ -1,0 +1,9 @@
+{% extends 'main/layout.html' %}
+{% block title %}Email subscription - {{ blog_user.blog_title }}{% endblock %}
+{% block content %}<main>
+<h1>Email subscription</h1>
+<p>Enter your email address to receive notifications of new posts. You’ll need to confirm your subscription by email.</p>
+<p>Subscribing is optional. You can unsubscribe at any time, without an account. We don’t track email opens or clicks.</p>
+<p>Your address won’t be published. Read the <a href="/privacy/">privacy notice</a> for details.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Send confirmation email</button></form>
+</main>{% endblock %}

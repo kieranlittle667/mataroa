@@ -331,7 +331,7 @@ def import_bundle(path, username, apply=False, expected_sha256=None):
         or bundle["target_domain"] != settings.CANONICAL_HOST
     ):
         raise ValueError("Wrong bundle format or target domain")
-    if settings.EMAIL_BACKEND != "django.core.mail.backends.dummy.EmailBackend":
+    if settings.EMAIL_BACKEND != "django.core.mail.backends.dummy.EmailBackend" or getattr(settings, "SELFHOST_MAIL_ENABLED", False):
         raise ValueError("Imports require email delivery to be disabled")
     for record in bundle["media"]:
         file = (path.parent / record["file"]).resolve()

@@ -1,0 +1,5 @@
+{% extends 'main/layout.html' %}
+{% block title %}Unsubscribe - {{ blog_user.blog_title }}{% endblock %}
+{% block content %}<main><h1>Unsubscribe</h1><p>Stop new-post emails. No login is required.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Unsubscribe</button></form>
+<p><a href="/privacy/">Privacy notice</a></p></main>{% endblock %}

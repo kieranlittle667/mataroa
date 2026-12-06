@@ -170,3 +170,9 @@ truth. Without JavaScript the search controls stay hidden and all native choices
 are usable. No dependencies, tag creation, content changes or database changes
 are introduced by filtering. Names are matched case-insensitively as text, without
 inserting tag names as HTML.
+
+## Confirmed email subscriptions
+
+See [SELFHOST-NEWSLETTER.md](SELFHOST-NEWSLETTER.md) for the opt-in mail backend,
+confirmation flow, scheduled delivery, retention and privacy requests. Email
+remains disabled until each instance is explicitly configured and approved.

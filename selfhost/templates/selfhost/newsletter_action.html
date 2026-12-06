@@ -1,0 +1,5 @@
+{% extends 'main/layout.html' %}
+{% block title %}{{ heading }} - {{ blog_user.blog_title }}{% endblock %}
+{% block content %}<main><h1>{{ heading }}</h1><p>{{ text }}</p>
+{% if button %}<form method="post">{% csrf_token %}<button type="submit">{{ button }}</button></form>{% endif %}
+<p><a href="/">Back to the blog</a> · <a href="/privacy/">Privacy notice</a></p></main>{% endblock %}
