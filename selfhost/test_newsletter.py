@@ -1,5 +1,5 @@
 import re
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from smtplib import SMTPRecipientsRefused
 from unittest.mock import patch
 
@@ -20,6 +20,7 @@ from selfhost.newsletter import (
     email_hash,
     post_message,
     prune,
+    publication_today,
     send_due,
 )
 
@@ -415,8 +416,11 @@ class NewsletterTests(TestCase):
         )
 
         class Provider:
+            rejected_attempts = 0
+
             def send_messages(self, messages):
                 if messages[0].to == ["a-rejected@example.com"]:
+                    self.rejected_attempts += 1
                     raise SMTPRecipientsRefused(
                         {"a-rejected@example.com": (550, b"Suppressed")}
                     )
@@ -424,13 +428,84 @@ class NewsletterTests(TestCase):
                     "django.core.mail.backends.locmem.EmailBackend"
                 ).send_messages(messages)
 
-        with patch(
-            "selfhost.newsletter.newsletter_connection", return_value=Provider()
-        ):
+        provider = Provider()
+        with patch("selfhost.newsletter.newsletter_connection", return_value=provider):
             first = send_due(False)
             self.assertEqual(first["sent"], 1)
             self.assertEqual(first["failed"], 1)
             self.assertEqual(send_due(False)["sent"], 0)
+            self.assertEqual(provider.rejected_attempts, 1)
         self.assertEqual(len(mail.outbox), 1)
         due.refresh_from_db()
         self.assertIsNone(due.broadcasted_at)
+
+    def test_publish_sends_on_next_run_and_edit_does_not_resend(self):
+        self.confirmed()
+        post = Post.objects.create(
+            owner=self.owner,
+            title="Publish now",
+            slug="publish-now",
+            body="New post",
+            published_at=None,
+        )
+        self.assertEqual(send_due(False)["sent"], 0)
+        post.published_at = publication_today()
+        post.save(update_fields=["published_at"])
+        self.assertEqual(send_due(False)["sent"], 1)
+        post.body = "An edit after sending"
+        post.save(update_fields=["body"])
+        self.assertEqual(send_due(False)["sent"], 0)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_scheduled_post_waits_for_its_publication_date(self):
+        self.confirmed()
+        tomorrow = publication_today() + timedelta(days=1)
+        Post.objects.create(
+            owner=self.owner,
+            title="Scheduled",
+            slug="scheduled-new",
+            body="Scheduled post",
+            published_at=tomorrow,
+        )
+        self.assertEqual(send_due(False)["sent"], 0)
+        with patch("selfhost.newsletter.publication_today", return_value=tomorrow):
+            self.assertEqual(send_due(False)["sent"], 1)
+        self.assertEqual(send_due(False)["sent"], 0)
+
+    @override_settings(TIME_ZONE="Europe/London", USE_TZ=True)
+    def test_publication_date_uses_uk_day_across_summer_midnight(self):
+        self.confirmed()
+        instant = datetime(2026, 6, 20, 23, 30, tzinfo=UTC)
+        Post.objects.create(
+            owner=self.owner,
+            title="UK date",
+            slug="uk-midnight",
+            body="Published after midnight UK time",
+            published_at=datetime(2026, 6, 21).date(),
+        )
+        with patch("selfhost.newsletter.timezone.now", return_value=instant):
+            self.assertEqual(send_due(False)["sent"], 1)
+
+    def test_small_batches_resume_without_repeating_successful_recipients(self):
+        for address in ["a@example.com", "b@example.com", "c@example.com"]:
+            self.confirmed(address)
+        post = Post.objects.create(
+            owner=self.owner,
+            title="Batched",
+            slug="batched-new",
+            body="One post",
+            published_at=publication_today(),
+        )
+        self.assertEqual(send_due(False, limit=1)["sent"], 1)
+        post.refresh_from_db()
+        self.assertIsNone(post.broadcasted_at)
+        self.assertEqual(send_due(False, limit=1)["sent"], 1)
+        self.assertEqual(send_due(False, limit=1)["sent"], 1)
+        self.assertEqual(send_due(False, limit=1)["sent"], 0)
+        self.assertEqual(
+            {m.to[0] for m in mail.outbox},
+            {"a@example.com", "b@example.com", "c@example.com"},
+        )
+        self.assertEqual(len(mail.outbox), 3)
+        post.refresh_from_db()
+        self.assertIsNotNone(post.broadcasted_at)

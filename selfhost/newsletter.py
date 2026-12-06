@@ -91,7 +91,7 @@ def confirmation_message(consent):
         f"Confirm your email subscription to {title}.\n\n"
         f"Open this link, then choose Confirm subscription:\n{link}\n\n"
         "This link expires after 48 hours. You will not receive new-post emails until you confirm.\n\n"
-        "If you did not request this, ignore this email. Pending requests are removed by the daily cleanup after expiry.\n\n"
+        "If you did not request this, ignore this email. Pending requests are removed by the regular cleanup after expiry.\n\n"
         f"Privacy: {public_url('/privacy/')}\n"
     )
     return envelope(
@@ -333,6 +333,16 @@ def prune():
     ).delete()
 
 
+def publication_today():
+    current = timezone.now()
+    # Upstream uses naive local datetimes; also support timezone-aware settings.
+    return (
+        timezone.localtime(current).date()
+        if timezone.is_aware(current)
+        else current.date()
+    )
+
+
 def send_due(dryrun=True, limit=100):
     if not dryrun:
         prune()
@@ -352,7 +362,7 @@ def send_due(dryrun=True, limit=100):
             Post.objects.filter(
                 owner__notifications_on=True,
                 broadcasted_at__isnull=True,
-                published_at__lte=timezone.now().date() - timedelta(days=1),
+                published_at__lte=publication_today(),
             )
             .select_related("owner")
             .order_by("published_at", "pk")
@@ -374,6 +384,10 @@ def send_due(dryrun=True, limit=100):
                     continue
                 if sent >= limit:
                     return {"sent": sent, "failed": failed, "limit_reached": True}
+                retry_key = f"delivery-retry:{post.pk}:{consent.unsubscribe_key}"
+                if caches["newsletter"].get(retry_key):
+                    complete = False
+                    continue
                 # Recheck withdrawal immediately before sending.
                 if not Notification.objects.filter(
                     pk=consent.notification_id, is_active=True
@@ -399,8 +413,8 @@ def send_due(dryrun=True, limit=100):
                     record.delete()
                     complete = False
                     failed += 1
-                    # A suppressed or invalid address must not block other readers.
-                    # Leave the post open for retries, deduplicating successes.
+                    # A rejected address must not block readers or be retried each minute.
+                    caches["newsletter"].set(retry_key, True, 3600)
                     continue
                 except Exception:
                     record.delete()

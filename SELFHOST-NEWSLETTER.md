@@ -42,20 +42,23 @@ For an approved scheduled run:
 
     python manage.py processnotifications --no-dryrun --limit 100
 
-Schedule once daily using Europe/London time. Only posts dated before the current
-day and without a completed broadcast are due. Imported posts already marked as
-broadcast aren't resent. New readers need recorded confirmation; legacy subscriber
+Run the background sender once a minute. Published posts dated today or earlier
+in Europe/London and without a completed broadcast are due. Drafts stay private;
+future-dated posts become due on their publication date. Saving a post does not
+wait for SMTP delivery, and editing a completed broadcast does not resend it.
+Imported posts already marked as broadcast aren't resent. New readers need recorded confirmation; legacy subscriber
 rows without consent proof aren't mailed. Successful deliveries are skipped on
-retry. A recipient rejection doesn't stop other readers, but remains for retry
-and operator review. A crash after SMTP acceptance can still cause a duplicate;
-SMTP delivery isn't an exactly-once operation.
+retry. A recipient rejection doesn't stop other readers. Its next attempt is delayed
+by an hour while the shared retry cache is available, and needs operator review.
+A crash after SMTP acceptance can still cause a duplicate; SMTP delivery isn't
+an exactly-once operation.
 
 ## Retention and requests
 
 A real scheduled run also removes expired pending requests, even while newsletter
 delivery is paused. Remove unconfirmed requests after 48 hours, withdrawal evidence
-after 365 days, and completed-post delivery records after 90 days. The daily run
-sets the cleanup frequency. Withdrawal evidence contains a keyed email hash,
+after 365 days, and completed-post delivery records after 90 days. The regular
+background run sets the cleanup frequency. Withdrawal evidence contains a keyed email hash,
 consent wording and dates, rather than the clear-text subscription address.
 
 Review SMTP2GO bounces, complaints and suppressions. Remove failed subscriptions
