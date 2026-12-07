@@ -51,7 +51,7 @@
         {% for p in posts %}
         {% if p.published_at %}
         <li>
-            <a href="{{ p.url_path }}">{{ p.title }}</a>
+            <h2 class="post-list-heading"><a href="{{ p.url_path }}">{{ p.title }}</a></h2>
             <small>
                 —
                 <time datetime="{{ p.published_at|date:'Y-m-d' }}" itemprop="datePublished">

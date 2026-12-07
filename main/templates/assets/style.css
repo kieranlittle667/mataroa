@@ -501,6 +501,13 @@ form .helptext {
     margin-bottom: 24px;
 }
 
+/* Keep post-title headings in the existing compact list layout. */
+.post-list-heading {
+    display: inline;
+    margin: 0;
+    font: inherit;
+}
+
 .posts small {
     white-space: nowrap;
     color: var(--dark-grey-color);
