@@ -47,6 +47,8 @@
     </div>
     {% endif %}
 
+    {% include 'selfhost/search_form.html' %}
+
     <ul class="posts">
         {% for p in posts %}
         {% if p.published_at %}

@@ -34,6 +34,7 @@ replace_once(
     """<nav>
     {% for page in pages %}""",
     """<nav aria-label="Blog navigation">
+    <a href="{% url 'post_search' %}">Search</a> |
     <a href="{% url 'categories:category_index' %}">Categories</a>
     {% if pages %}|{% endif %}
     {% for page in pages %}""",

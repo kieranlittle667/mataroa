@@ -13,6 +13,7 @@ The inherited AGPL-3.0 license and upstream history are retained.
 - Categories with names, descriptions, stable slugs and multiple assignments per post.
 - Dashboard category management and category checkboxes in post forms.
 - Public category lists and archives show published posts only.
+- Public `/search/` searches published post titles and text, with linked headings and 20 results per page.
 - Owner-scoped category API, with existing upstream API schemas unchanged.
 - Independent post tags with native editor checkboxes, dashboard management and published-post archives.
 - Owner-scoped /api/tags/ and /api/posts/<slug>/tags/ endpoints.

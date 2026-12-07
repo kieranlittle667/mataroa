@@ -10,7 +10,7 @@ from main import models
 # v1.5 expects one blog subdomain per user. Route the sole configured custom
 # domain as a blog only for blog views, keeping author views on the same host.
 BLOG_VIEWS = {
-    'category_index', 'category_detail', 'tag_index', 'tag_detail',
+    'category_index', 'category_detail', 'tag_index', 'tag_detail', 'post_search',
     'index', 'post_detail', 'post_detail_p', 'post_detail_redir_a',
     'post_detail_redir_b', 'post_update', 'post_delete', 'rss_feed', 'sitemap',
     'comment_create', 'comment_create_author', 'comment_delete', 'comment_approve',

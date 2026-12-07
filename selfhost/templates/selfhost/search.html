@@ -1,0 +1,29 @@
+{% extends 'main/layout.html' %}
+{% block title %}Search{% if query %}: {{ query }}{% endif %} | {{ blog_user.blog_title }}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex,follow">{% endblock %}
+{% block content %}
+<main>
+    <nav aria-label="Blog navigation"><a href="{% url 'index' %}">All posts</a> | <a href="{% url 'categories:category_index' %}">Categories</a> | <a href="{% url 'posttags:tag_index' %}">Tags</a></nav>
+    <h1>Search posts</h1>
+    {% include 'selfhost/search_form.html' %}
+    {% if page_obj is not None %}
+    <p>{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} for “{{ query }}”.</p>
+    <ul class="posts">
+        {% for post in page_obj %}
+        <li>
+            <h2 class="post-list-heading"><a href="{{ post.url_path }}">{{ post.title }}</a></h2>
+            <small> — <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:'F j, Y' }}</time></small>
+        </li>
+        {% empty %}<li>No posts found. Try fewer words or a different spelling.</li>{% endfor %}
+    </ul>
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Search results pages">
+        {% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous page</a> | {% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %} | <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next page</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% endif %}
+</main>
+{% include 'partials/footer_blog.html' %}
+{% endblock %}

@@ -6,6 +6,7 @@ from django.views.static import serve
 from main.urls import urlpatterns as upstream
 from categories import views as category_views
 from selfhost import newsletter
+from selfhost.search import post_search
 
 post_views = {
     "post_create": category_views.CategorizedPostCreate,
@@ -22,4 +23,4 @@ def health(request):
     return HttpResponse('ok', content_type='text/plain')
 
 upstream = [path(str(p.pattern), newsletter.subscribe, name=p.name) if getattr(p, "name", None) == "notification_subscribe" else path(str(p.pattern), newsletter.unsubscribe, name=p.name) if getattr(p, "name", None) == "notification_unsubscribe_key" else path(str(p.pattern), newsletter.unsubscribe_by_email, name=p.name) if getattr(p, "name", None) == "notification_unsubscribe" else p for p in upstream]
-urlpatterns = [path("newsletter/confirm/<str:token>/", newsletter.confirm, name="notification_confirm"), path('', include('posttags.urls')), path('', include('categories.urls')), path('healthz', health), path('dja/', admin.site.urls), re_path(r'^static/(?P<path>.*)$', serve, {'document_root': settings.STATIC_ROOT})] + upstream
+urlpatterns = [path("search/", post_search, name="post_search"), path("newsletter/confirm/<str:token>/", newsletter.confirm, name="notification_confirm"), path('', include('posttags.urls')), path('', include('categories.urls')), path('healthz', health), path('dja/', admin.site.urls), re_path(r'^static/(?P<path>.*)$', serve, {'document_root': settings.STATIC_ROOT})] + upstream

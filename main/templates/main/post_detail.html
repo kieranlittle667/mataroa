@@ -10,6 +10,8 @@
     <a href="{% url 'index' %}" class="posts-item-brand">{{ blog_user.blog_title }}</a>
     {% endif %}
 
+    <nav aria-label="Blog navigation"><a href="{% url 'post_search' %}">Search posts</a></nav>
+
     <article itemscope itemtype="http://schema.org/BlogPosting">
         <h1 class="posts-item-title" itemprop="name headline">{{ post.title }}</h1>
 

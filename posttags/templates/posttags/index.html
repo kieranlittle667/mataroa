@@ -2,7 +2,7 @@
 {% block title %}Tags — {{ blog_user.blog_title }}{% endblock %}
 {% block content %}
 <main>
-    <nav aria-label="Blog navigation"><a href="{% url 'index' %}">All posts</a></nav>
+    <nav aria-label="Blog navigation"><a href="{% url 'index' %}">All posts</a> | <a href="{% url 'post_search' %}">Search</a></nav>
     <h1>Tags</h1>
     <ul>
         {% for tag in tags %}

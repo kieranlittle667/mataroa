@@ -1,0 +1,9 @@
+<form role="search" method="get" action="{% url 'post_search' %}">
+    <p>
+        <label for="id_q">Search posts</label><br>
+        <input type="search" name="q" id="id_q" maxlength="200" value="{{ form.q.value|default:'' }}" aria-describedby="search-help{% if form.q.errors %} search-errors{% endif %}"{% if form.q.errors %} aria-invalid="true"{% endif %}>
+        <button type="submit">Search</button>
+    </p>
+    <p id="search-help">Search post titles and text. Results must contain every word you enter.</p>
+    {% if form.q.errors %}<div id="search-errors">{{ form.q.errors }}</div>{% endif %}
+</form>

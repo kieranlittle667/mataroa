@@ -2,7 +2,7 @@
 {% block title %}{{ category.name }} — {{ blog_user.blog_title }}{% endblock %}
 {% block content %}
 <main>
-    <nav aria-label="Blog navigation"><a href="{% url 'index' %}">All posts</a> | <a href="{% url 'categories:category_index' %}">Categories</a></nav>
+    <nav aria-label="Blog navigation"><a href="{% url 'index' %}">All posts</a> | <a href="{% url 'post_search' %}">Search</a> | <a href="{% url 'categories:category_index' %}">Categories</a></nav>
     <h1>{{ category.name }}</h1>
     {% if category.description %}<p>{{ category.description|linebreaksbr }}</p>{% endif %}
     <ul>
