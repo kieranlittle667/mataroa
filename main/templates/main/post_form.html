@@ -17,6 +17,9 @@
         Create a new post
         {% endif %}
     </h1>
+    {% if object.management_state.status == 'hidden' or object.management_state.status == 'archived' %}
+    <p>This post is {{ object.management_state.status }} and private. Saving edits keeps it private. <a href="{% url 'post_manage' %}">Manage posts</a> to restore it.</p>
+    {% endif %}
     <form method="post">
         {{ form.non_field_errors }}
 

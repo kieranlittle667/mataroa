@@ -12,6 +12,8 @@
 
     <nav aria-label="Blog navigation"><a href="{% url 'post_search' %}">Search posts</a></nav>
 
+    {% if private_post_status %}<p>This post is {{ private_post_status }} and only visible to you. <a href="{% url 'post_manage' %}">Manage posts</a> to restore it.</p>{% endif %}
+
     <article itemscope itemtype="http://schema.org/BlogPosting">
         <h1 class="posts-item-title" itemprop="name headline">{{ post.title }}</h1>
 

@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 from django.urls import resolve
 from main import models
+from selfhost.visibility import PRIVATE_STATUSES
 
 # v1.5 expects one blog subdomain per user. Route the sole configured custom
 # domain as a blog only for blog views, keeping author views on the same host.
@@ -28,8 +29,8 @@ def single_blog(get_response):
                 raise Http404
             if resolve(request.path_info).url_name in {'post_detail', 'post_detail_p', 'comment_create', 'comment_create_author'}:
                 slug = resolve(request.path_info).kwargs.get('slug')
-                post = models.Post.objects.filter(owner=user, slug=slug).first()
-                if post is not None and not post.is_published and request.user != user:
+                post = models.Post.objects.select_related("management_state").filter(owner=user, slug=slug).first()
+                if post is not None and request.user != user and (not post.is_published or getattr(getattr(post, "management_state", None), "status", None) in PRIVATE_STATUSES):
                     raise Http404
             request.subdomain = user.username
             request.blog_user = user

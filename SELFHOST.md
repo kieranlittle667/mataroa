@@ -14,6 +14,11 @@ The inherited AGPL-3.0 license and upstream history are retained.
 - Dashboard category management and category checkboxes in post forms.
 - Public category lists and archives show published posts only.
 - Public `/search/` searches published post titles and text, with linked headings and 20 results per page.
+- The home page shows 20 published posts per page, with Previous page and Next page links.
+- Dashboard > Manage posts lists posts by status and supports bulk Hide, Archive, Restore and Delete.
+- Hide and Archive make posts private across direct links, search, categories, tags, RSS and the sitemap, while preserving their dates and content.
+- Bulk actions require a selection review and confirmation. Restore keeps original publication dates and suppresses subscriber emails; Delete permanently removes selected posts and their comments.
+- The additive selfhost.0002_postvisibility migration stores visibility separately from the original post data.
 - Owner-scoped category API, with existing upstream API schemas unchanged.
 - Independent post tags with native editor checkboxes, dashboard management and published-post archives.
 - Owner-scoped /api/tags/ and /api/posts/<slug>/tags/ endpoints.

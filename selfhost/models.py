@@ -21,3 +21,18 @@ class NewsletterConsent(models.Model):
     withdrawn_at = models.DateTimeField(null=True, blank=True)
     consent_text = models.TextField()
     privacy_version = models.CharField(max_length=40)
+
+
+class PostVisibility(models.Model):
+    class Status(models.TextChoices):
+        VISIBLE = "visible", "Visible"
+        HIDDEN = "hidden", "Hidden"
+        ARCHIVED = "archived", "Archived"
+
+    post = models.OneToOneField(
+        "main.Post", on_delete=models.CASCADE, related_name="management_state"
+    )
+    status = models.CharField(
+        max_length=8, choices=Status.choices, default=Status.VISIBLE
+    )
+    suppress_newsletter = models.BooleanField(default=False)

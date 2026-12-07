@@ -5,6 +5,7 @@ from django.http import Http404
 from django.utils import timezone
 
 from main import models
+from selfhost.visibility import PRIVATE_STATUSES
 
 
 class RSSBlogFeed(Feed):
@@ -27,11 +28,15 @@ class RSSBlogFeed(Feed):
         return super().__call__(request, *args, **kwargs)
 
     def items(self):
-        return models.Post.objects.filter(
-            owner__username=self.subdomain,
-            published_at__isnull=False,
-            published_at__lte=timezone.now().date(),
-        ).order_by("-published_at")[:20]
+        return (
+            models.Post.objects.filter(
+                owner__username=self.subdomain,
+                published_at__isnull=False,
+                published_at__lte=timezone.now().date(),
+            )
+            .exclude(management_state__status__in=PRIVATE_STATUSES)
+            .order_by("-published_at", "-pk")[:20]
+        )
 
     def item_title(self, item):
         return item.title

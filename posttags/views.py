@@ -6,16 +6,10 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from main.models import Post
+from selfhost.visibility import PRIVATE_STATUSES, public_posts
 
 from .forms import TagForm
 from .models import Tag
-
-
-def public_posts(owner):
-    return Post.objects.select_related("owner").filter(
-        owner=owner, published_at__isnull=False, published_at__lte=timezone.now().date()
-    )
 
 
 def public_tags(owner):
@@ -28,7 +22,8 @@ def public_tags(owner):
                     posts__owner=owner,
                     posts__published_at__isnull=False,
                     posts__published_at__lte=timezone.now().date(),
-                ),
+                )
+                & ~Q(posts__management_state__status__in=PRIVATE_STATUSES),
                 distinct=True,
             )
         )
@@ -83,7 +78,8 @@ class TagManage(LoginRequiredMixin, ListView):
                     posts__owner=self.request.user,
                     posts__published_at__isnull=False,
                     posts__published_at__lte=timezone.now().date(),
-                ),
+                )
+                & ~Q(posts__management_state__status__in=PRIVATE_STATUSES),
                 distinct=True,
             ),
         )

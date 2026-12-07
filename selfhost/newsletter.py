@@ -23,6 +23,7 @@ from django.views.decorators.http import require_http_methods
 from main.models import Notification, NotificationRecord, Post, User
 from main.text_processing import md_to_html
 from selfhost.models import NewsletterConsent
+from selfhost.visibility import PRIVATE_STATUSES, newsletter_lock_id
 
 SALT = "selfhost.newsletter.confirm.v1"
 CONSENT_TEXT = "I want email notifications of new posts from {title}, operated by {controller}. I can unsubscribe at any time."
@@ -349,7 +350,7 @@ def send_due(dryrun=True, limit=100):
     if not settings.SELFHOST_MAIL_ENABLED:
         return {"sent": 0, "disabled": True}
     # One sender per instance, including concurrent manual runs. No schema change to posts.
-    lock = int.from_bytes(settings.CANONICAL_HOST.encode()[:7].ljust(7, b"0"), "big")
+    lock = newsletter_lock_id()
     if connection.vendor == "postgresql":
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_try_advisory_lock(%s)", [lock])
@@ -364,6 +365,8 @@ def send_due(dryrun=True, limit=100):
                 broadcasted_at__isnull=True,
                 published_at__lte=publication_today(),
             )
+            .exclude(management_state__status__in=PRIVATE_STATUSES)
+            .exclude(management_state__suppress_newsletter=True)
             .select_related("owner")
             .order_by("published_at", "pk")
         )

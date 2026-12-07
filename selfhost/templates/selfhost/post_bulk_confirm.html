@@ -1,0 +1,23 @@
+{% extends 'main/layout.html' %}
+{% block title %}Review post action{% endblock %}
+{% block content %}
+<main>
+    <h1>{{ action_label }} {{ posts|length }} post{{ posts|length|pluralize }}?</h1>
+    {% if action == 'delete' %}
+    <p>This permanently deletes the selected posts, their comments and their category and tag assignments. It can't be undone here. Uploaded images are kept.</p>
+    {% elif action == 'restore' %}
+    <p>This restores the selected posts using their original publication dates. Drafts remain drafts; scheduled posts wait until their publication date. No subscriber emails will be sent for these restored posts.</p>
+    {% else %}
+    <p>This makes the selected posts private, including direct links, search results and feeds. Their content, original dates, comments, categories and tags are kept. You can restore them from Manage posts.</p>
+    {% endif %}
+    <ul>{% for post in posts %}<li>{{ post.title }}{% if post.published_at %}, <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:'F j, Y' }}</time>{% else %}, draft{% endif %}</li>{% endfor %}</ul>
+    <form method="post" action="{% url 'post_bulk' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="{{ action }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        {% for post in posts %}<input type="hidden" name="posts" value="{{ post.pk }}">{% endfor %}
+        <button type="submit" name="confirm" value="yes">{{ action_label }} {{ posts|length }} post{{ posts|length|pluralize }}</button>
+        <a href="{% url 'post_manage' %}">Cancel</a>
+    </form>
+</main>
+{% endblock %}

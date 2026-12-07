@@ -4,10 +4,9 @@ from django import forms
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import render
-from django.utils import timezone
 from django.views.decorators.http import require_safe
 
-from main.models import Post
+from selfhost.visibility import public_posts
 
 
 class SearchForm(forms.Form):
@@ -30,11 +29,7 @@ def post_search(request):
     if form.is_valid():
         query = form.cleaned_data["q"]
         if query:
-            posts = Post.objects.select_related("owner").filter(
-                owner=request.blog_user,
-                published_at__isnull=False,
-                published_at__lte=timezone.now().date(),
-            )
+            posts = public_posts(request.blog_user)
             for word in query.split():
                 posts = posts.filter(Q(title__icontains=word) | Q(body__icontains=word))
             page = Paginator(

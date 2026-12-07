@@ -32,19 +32,8 @@
     </div>
     {% endif %}
 
-    {% if request.user.is_authenticated and request.subdomain == request.user.username and drafts %}
-    <div class="drafts">
-        <strong>
-            Drafts
-        </strong>
-        <ul>
-            {% for d in drafts %}
-            <li>
-                <a href="{{ d.url_path }}">{{ d.title }}</a>
-            </li>
-            {% endfor %}
-        </ul>
-    </div>
+    {% if request.user == blog_user %}
+    <p><a href="{% url 'post_manage' %}">Manage posts, drafts and scheduled posts</a></p>
     {% endif %}
 
     {% include 'selfhost/search_form.html' %}
@@ -65,8 +54,10 @@
             </small>
         </li>
         {% endif %}
+        {% empty %}<li>No published posts yet.</li>
         {% endfor %}
     </ul>
+    {% include 'selfhost/pagination.html' with pagination_label="Post pages" %}
 </main>
 
 {% include 'partials/webring.html' %}

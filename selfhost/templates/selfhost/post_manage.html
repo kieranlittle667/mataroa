@@ -1,0 +1,55 @@
+{% extends 'main/layout.html' %}
+{% block title %}Manage posts{% endblock %}
+{% block content %}
+<main>
+    <nav aria-label="Dashboard navigation"><a href="{% url 'dashboard' %}">Dashboard</a> | <a href="{% url 'post_create' %}">New post</a> | <a href="{% url 'index' %}">View blog</a></nav>
+    <h1>Manage posts</h1>
+    <p>Hidden and archived posts are private. They keep their original dates, comments, categories and tags. Restoring them doesn't send subscriber emails.</p>
+    <form method="get" action="{% url 'post_manage' %}">
+        {{ filter_form.as_p }}
+        <button type="submit">Filter posts</button>
+        <a href="{% url 'post_manage' %}">Clear filters</a>
+    </form>
+    {% if bulk_form.errors %}<div role="alert">{{ bulk_form.errors }}</div>{% endif %}
+    <p>{{ page_obj.paginator.count }} post{{ page_obj.paginator.count|pluralize }} found.</p>
+    {% if page_obj.object_list %}
+    <form method="post" action="{% url 'post_bulk' %}" id="bulk-post-form">
+        {% csrf_token %}
+        <fieldset>
+            <legend>Select posts</legend>
+            <p>Selections apply to this page only. Choose an action, then review the selected posts before confirming.</p>
+            <div id="post-selection-controls" hidden>
+                <button type="button" id="select-page">Select all posts on this page</button>
+                <button type="button" id="clear-selection">Clear selection</button>
+                <p id="selection-count" role="status" aria-live="polite" aria-atomic="true"></p>
+            </div>
+            <div class="post-management-table">
+            <table>
+                <caption>Posts on this page</caption>
+                <thead><tr><th scope="col">Select</th><th scope="col">Post</th><th scope="col">Status</th><th scope="col">Publication date</th></tr></thead>
+                <tbody>
+                {% for post in page_obj %}
+                <tr>
+                    <td><input type="checkbox" name="posts" value="{{ post.pk }}" aria-label="Select {{ post.title }}"></td>
+                    <th scope="row"><a href="{% url 'post_update' post.slug %}">{{ post.title }}</a> (<a href="{{ post.url_path }}">View<span class="visually-hidden"> {{ post.title }}</span></a>)</th>
+                    <td>{{ post.management_label }}</td>
+                    <td>{% if post.published_at %}<time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:'F j, Y' }}</time>{% else %}Not set{% endif %}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </fieldset>
+        <p><label for="bulk-action">Action</label><br>
+            <select name="action" id="bulk-action" required>
+                <option value="">Choose an action</option>
+                {% for value,label in actions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit">Review selected posts</button>
+        </p>
+    </form>
+    {% else %}<p>No posts match these filters.</p>{% endif %}
+    {% include 'selfhost/pagination.html' with pagination_label="Manage posts pages" %}
+</main>
+<script>{% include 'selfhost/post_selection.js' %}</script>
+{% endblock %}

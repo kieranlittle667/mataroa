@@ -7,17 +7,11 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from main.models import Post
 from main.views import general
+from selfhost.visibility import PRIVATE_STATUSES, post_status, public_posts
 
 from .forms import CategoryForm, PostCategoryForm, PostCategoryUpdateForm
 from .models import Category
-
-
-def public_posts(owner):
-    return Post.objects.select_related("owner").filter(
-        owner=owner, published_at__isnull=False, published_at__lte=timezone.now().date()
-    )
 
 
 def public_categories(owner):
@@ -30,7 +24,8 @@ def public_categories(owner):
                     posts__owner=owner,
                     posts__published_at__isnull=False,
                     posts__published_at__lte=timezone.now().date(),
-                ),
+                )
+                & ~Q(posts__management_state__status__in=PRIVATE_STATUSES),
                 distinct=True,
             )
         )
@@ -85,7 +80,8 @@ class CategoryManage(LoginRequiredMixin, ListView):
                     posts__owner=self.request.user,
                     posts__published_at__isnull=False,
                     posts__published_at__lte=timezone.now().date(),
-                ),
+                )
+                & ~Q(posts__management_state__status__in=PRIVATE_STATUSES),
                 distinct=True,
             ),
         )
@@ -160,4 +156,9 @@ class CategorizedPostDetail(general.PostDetail):
             owner=self.object.owner
         )
         context["post_tags"] = self.object.tags.filter(owner=self.object.owner)
+        context["private_post_status"] = (
+            post_status(self.object)
+            if post_status(self.object) in PRIVATE_STATUSES
+            else ""
+        )
         return context

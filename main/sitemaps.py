@@ -3,6 +3,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from main import models
+from selfhost.visibility import PRIVATE_STATUSES
 
 
 class StaticSitemap(Sitemap):
@@ -30,6 +31,7 @@ class PostSitemap(Sitemap):
                 published_at__isnull=False,
                 published_at__lte=timezone.now().date(),
             )
+            .exclude(management_state__status__in=PRIVATE_STATUSES)
             .order_by("-published_at")
             .select_related("owner")
         )
