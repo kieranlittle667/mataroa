@@ -2,10 +2,6 @@
 
 {% block title %}Log in{% endblock %}
 
-{% block head_viewport %}
-<meta name="viewport" content="width=device-width, user-scalable=no">
-{% endblock head_viewport %}
-
 {% block content %}
 <main>
     {% if next %}
@@ -19,6 +15,9 @@
 
     <h1>Log in</h1>
 
+    {% if login_throttled %}
+    <p role="alert">Too many failed sign-in attempts from this connection. Please wait up to 10 minutes, then try again. You can still read the blog.</p>
+    {% endif %}
     <form method="post">
         {{ form.non_field_errors }}
 

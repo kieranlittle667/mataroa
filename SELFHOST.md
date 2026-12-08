@@ -9,7 +9,7 @@ The inherited AGPL-3.0 license and upstream history are retained.
 - Single-blog routing for the configured author, paige, on blogtest.kieranl.me.
 - Author-only drafts and future posts; public registration and billing disabled.
 - Secure host-only cookies, HTTPS and cache prevention.
-- Email delivery disabled through Django's dummy backend. No mail jobs are added.
+- Optional confirmed email subscriptions through SMTP2GO; other application email stays disabled. Newsletter delivery is controlled per deployment.
 - Categories with names, descriptions, stable slugs and multiple assignments per post.
 - Dashboard category management and category checkboxes in post forms.
 - Public category lists and archives show published posts only.
@@ -19,6 +19,11 @@ The inherited AGPL-3.0 license and upstream history are retained.
 - Hide and Archive make posts private across direct links, search, categories, tags, RSS and the sitemap, while preserving their dates and content.
 - Bulk actions require a selection review and confirmation. Restore keeps original publication dates and suppresses subscriber emails; Delete permanently removes selected posts and their comments.
 - The additive selfhost.0002_postvisibility migration stores visibility separately from the original post data.
+- Django stays on the supported 6.0 patch series, starting with security release 6.0.11.
+- Five failed sign-ins from one connection trigger a cooldown of up to ten minutes. Reading and existing signed-in editing sessions remain available. Login protection stores keyed address hashes, not raw addresses, usernames or passwords, and prunes expired records through the existing housekeeping job.
+- New login sessions last two weeks. Essential cookies remain Secure and SameSite=Lax, with HttpOnly session cookies.
+- HSTS applies to the blog hostname for one week, without includeSubDomains or preload. Private rate-limit cache files live outside the media directory.
+- NPM must remain the only HTTP entry point to the web container and must overwrite X-Real-IP. The Cloudflare network list in selfhost/cloudflare_ips.py determines when to trust CF-Connecting-IP; review it against Cloudflare's published lists during updates.
 - Owner-scoped category API, with existing upstream API schemas unchanged.
 - Independent post tags with native editor checkboxes, dashboard management and published-post archives.
 - Owner-scoped /api/tags/ and /api/posts/<slug>/tags/ endpoints.

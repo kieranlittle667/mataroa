@@ -22,7 +22,7 @@ from django.views.decorators.http import require_http_methods
 
 from main.models import Notification, NotificationRecord, Post, User
 from main.text_processing import md_to_html
-from selfhost.models import NewsletterConsent
+from selfhost.models import LoginAttempt, NewsletterConsent
 from selfhost.visibility import PRIVATE_STATUSES, newsletter_lock_id
 
 SALT = "selfhost.newsletter.confirm.v1"
@@ -319,6 +319,7 @@ def post_message(post, consent):
 
 def prune():
     now = timezone.now()
+    LoginAttempt.objects.filter(window_started__lt=now - timedelta(days=1)).delete()
     pending = NewsletterConsent.objects.filter(
         confirmed_at__isnull=True, requested_at__lt=now - timedelta(hours=48)
     )

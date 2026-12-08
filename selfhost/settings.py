@@ -15,6 +15,7 @@ SESSION_COOKIE_NAME = 'mataroa_sessionid'
 CSRF_COOKIE_NAME = 'mataroa_csrftoken'
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 1209600  # Two weeks for new sessions.
 CSRF_COOKIE_SECURE = True
 TIME_ZONE = 'Europe/London'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -28,6 +29,10 @@ LOGGING['loggers']['django']['handlers'] = ['django.server']
 STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
 STORAGES['staticfiles']['BACKEND'] = 'django.contrib.staticfiles.storage.StaticFilesStorage'
 PASSWORD_RESET_TIMEOUT = 86400
+# Start with one week on this hostname only; no preload or subdomain policy.
+SECURE_HSTS_SECONDS = 604800
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
 
 INSTALLED_APPS = [*INSTALLED_APPS, "categories.apps.CategoriesConfig"]
 
@@ -58,7 +63,7 @@ if SELFHOST_MAIL_ENABLED and not (EMAIL_HOST_USER and EMAIL_HOST_PASSWORD):
 INSTALLED_APPS = ["selfhost.apps.SelfhostConfig", *INSTALLED_APPS]
 from django.conf.global_settings import CACHES as DJANGO_DEFAULT_CACHES
 CACHES = globals().get("CACHES", DJANGO_DEFAULT_CACHES).copy()
-CACHES["newsletter"] = {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache", "LOCATION": str(MEDIA_ROOT / ".newsletter-rate-limit"), "TIMEOUT": 3600, "OPTIONS": {"MAX_ENTRIES": 10000}}
+CACHES["newsletter"] = {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache", "LOCATION": str(BASE_DIR / "private-cache" / "newsletter"), "TIMEOUT": 3600, "OPTIONS": {"MAX_ENTRIES": 10000}}
 
 SELFHOST_PRIVACY_CONTROLLER_NAME = os.getenv("SELFHOST_PRIVACY_CONTROLLER_NAME", "")
 if SELFHOST_MAIL_ENABLED and not SELFHOST_PRIVACY_CONTROLLER_NAME:

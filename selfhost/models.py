@@ -36,3 +36,9 @@ class PostVisibility(models.Model):
         max_length=8, choices=Status.choices, default=Status.VISIBLE
     )
     suppress_newsletter = models.BooleanField(default=False)
+
+
+class LoginAttempt(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    failures = models.PositiveIntegerField(default=0)
+    window_started = models.DateTimeField(default=timezone.now, db_index=True)

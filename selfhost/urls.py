@@ -7,6 +7,7 @@ from main.urls import urlpatterns as upstream
 from categories import views as category_views
 from selfhost import newsletter, post_management
 from selfhost.search import post_search
+from selfhost.login import ProtectedLogin
 
 post_views = {
     "post_create": category_views.CategorizedPostCreate,
@@ -24,6 +25,7 @@ def health(request):
 
 upstream = [path(str(p.pattern), newsletter.subscribe, name=p.name) if getattr(p, "name", None) == "notification_subscribe" else path(str(p.pattern), newsletter.unsubscribe, name=p.name) if getattr(p, "name", None) == "notification_unsubscribe_key" else path(str(p.pattern), newsletter.unsubscribe_by_email, name=p.name) if getattr(p, "name", None) == "notification_unsubscribe" else p for p in upstream]
 urlpatterns = [
+    path("accounts/login/", ProtectedLogin.as_view(), name="login"),
     path("", post_management.blog_index, name="index"),
     path("dashboard/posts/", post_management.manage_posts, name="post_manage"),
     path("dashboard/posts/bulk/", post_management.bulk_posts, name="post_bulk"),

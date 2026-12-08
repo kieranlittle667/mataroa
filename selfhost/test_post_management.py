@@ -404,4 +404,5 @@ class PostVisibilityMigrationTests(TransactionTestCase):
                 self.assertEqual(owner.password, password)
                 self.assertTrue(Comment.objects.filter(pk=comment.pk).exists())
         finally:
-            MigrationExecutor(connection).migrate([("selfhost", "0002_postvisibility")])
+            executor = MigrationExecutor(connection)
+            executor.migrate(executor.loader.graph.leaf_nodes("selfhost"))

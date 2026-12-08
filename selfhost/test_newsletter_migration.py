@@ -52,4 +52,5 @@ class NewsletterMigrationTests(TransactionTestCase):
                 self.assertEqual(list(post.tags.all()), [tag])
                 self.assertEqual(list(post.categories.all()), [category])
         finally:
-            MigrationExecutor(connection).migrate([("selfhost", "0002_postvisibility")])
+            executor = MigrationExecutor(connection)
+            executor.migrate(executor.loader.graph.leaf_nodes("selfhost"))

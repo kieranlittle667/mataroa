@@ -33,3 +33,5 @@ backups/
 *.dump
 *.sqlite3
 validation-results.json
+
+/private-cache/
