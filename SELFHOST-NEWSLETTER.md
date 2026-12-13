@@ -42,8 +42,10 @@ For an approved scheduled run:
 
     python manage.py processnotifications --no-dryrun --limit 100
 
-Run the background sender once a minute. Published posts dated today or earlier
-in Europe/London and without a completed broadcast are due. Drafts stay private;
+Run the background sender once a minute. Published posts dated within the last
+seven days in Europe/London and without a completed broadcast are due. Older
+posts are never mailed, so turning delivery or author notifications back on
+after a break doesn't send a backlog. Drafts stay private;
 future-dated posts become due on their publication date. Saving a post does not
 wait for SMTP delivery, and editing a completed broadcast does not resend it.
 Imported posts already marked as broadcast aren't resent. New readers need recorded confirmation; legacy subscriber
