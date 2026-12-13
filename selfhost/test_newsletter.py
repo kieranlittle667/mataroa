@@ -128,6 +128,27 @@ class NewsletterTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(Notification.objects.filter(is_active=True).count(), 0)
 
+    def test_signup_limit_is_per_reader_connection_not_shared_proxy(self):
+        for number in range(30):
+            self.client.post(
+                "/newsletter/",
+                {"email": f"reader{number}@example.com", "consent": "on"},
+                HTTP_X_REAL_IP="198.51.100.50",
+            )
+        blocked = self.client.post(
+            "/newsletter/",
+            {"email": "reader-blocked@example.com", "consent": "on"},
+            HTTP_X_REAL_IP="198.51.100.50",
+        )
+        self.assertEqual(blocked.status_code, 429)
+        other = self.client.post(
+            "/newsletter/",
+            {"email": "other-reader@example.com", "consent": "on"},
+            HTTP_X_REAL_IP="198.51.100.51",
+        )
+        self.assertEqual(other.status_code, 200)
+        self.assertEqual(len(mail.outbox), 31)
+
     def test_failed_confirmation_does_not_keep_pending_address(self):
         with patch(
             "selfhost.newsletter.newsletter_connection",
