@@ -439,6 +439,27 @@ class NewsletterTests(TestCase):
         due.refresh_from_db()
         self.assertIsNone(due.broadcasted_at)
 
+    def test_old_unsent_posts_are_not_mailed_as_a_backlog(self):
+        self.confirmed()
+        old = Post.objects.create(
+            owner=self.owner,
+            title="Written while notifications were off",
+            slug="old-unsent",
+            body="old",
+            published_at=publication_today() - timedelta(days=30),
+        )
+        Post.objects.create(
+            owner=self.owner,
+            title="Recent",
+            slug="recent",
+            body="new",
+            published_at=publication_today() - timedelta(days=7),
+        )
+        self.assertEqual(send_due(False)["sent"], 1)
+        self.assertEqual([m.subject for m in mail.outbox], ["Recent"])
+        old.refresh_from_db()
+        self.assertIsNone(old.broadcasted_at)
+
     def test_publish_sends_on_next_run_and_edit_does_not_resend(self):
         self.confirmed()
         post = Post.objects.create(

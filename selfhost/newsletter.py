@@ -26,6 +26,9 @@ from selfhost.models import LoginAttempt, NewsletterConsent
 from selfhost.visibility import PRIVATE_STATUSES, newsletter_lock_id
 
 SALT = "selfhost.newsletter.confirm.v1"
+# Posts dated further back than this are never mailed, so turning delivery or
+# author notifications back on doesn't send a backlog of old posts.
+CATCH_UP_DAYS = 7
 CONSENT_TEXT = "I want email notifications of new posts from {title}, operated by {controller}. I can unsubscribe at any time."
 
 
@@ -360,11 +363,13 @@ def send_due(dryrun=True, limit=100):
     sent = 0
     failed = 0
     try:
+        today = publication_today()
         posts = (
             Post.objects.filter(
                 owner__notifications_on=True,
                 broadcasted_at__isnull=True,
-                published_at__lte=publication_today(),
+                published_at__lte=today,
+                published_at__gte=today - timedelta(days=CATCH_UP_DAYS),
             )
             .exclude(management_state__status__in=PRIVATE_STATUSES)
             .exclude(management_state__suppress_newsletter=True)
