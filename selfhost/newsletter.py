@@ -22,6 +22,7 @@ from django.views.decorators.http import require_http_methods
 
 from main.models import Notification, NotificationRecord, Post, User
 from main.text_processing import md_to_html
+from selfhost.login import client_key
 from selfhost.models import LoginAttempt, NewsletterConsent
 from selfhost.visibility import PRIVATE_STATUSES, newsletter_lock_id
 
@@ -131,12 +132,9 @@ def subscribe(request):
         digest = email_hash(form.cleaned_data["email"])
         cache = caches["newsletter"]
         key = "confirmation:" + digest
-        ipkey = (
-            "ip:"
-            + salted_hmac(
-                "newsletter.ip", request.META.get("REMOTE_ADDR", ""), algorithm="sha256"
-            ).hexdigest()
-        )
+        # REMOTE_ADDR is the reverse proxy, so key on the reader's connection
+        # the same way sign-in throttling does.
+        ipkey = "ip:" + client_key(request)
         if form.cleaned_data["website"] or not cache.add(key, 1, 600):
             return render_notice(
                 request,
