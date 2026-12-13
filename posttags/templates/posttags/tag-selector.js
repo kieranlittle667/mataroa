@@ -31,7 +31,9 @@
         const found = query
             ? `${matches} matching ${matches === 1 ? "tag" : "tags"}.`
             : `${entries.length} ${entries.length === 1 ? "tag" : "tags"}.`;
-        status.textContent = `${found} ${selected} selected. Selected tags remain visible.`;
+        const message = `${found} ${selected} selected. Selected tags remain visible.`;
+        // Rewriting identical text can make screen readers repeat it on every Tab.
+        if (status.textContent !== message) status.textContent = message;
         clear.disabled = search.value.length === 0;
     };
     const clearSearch = () => {
