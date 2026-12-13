@@ -4,7 +4,6 @@ on:
   release:
     types: [ published ]
   push:
-    if: github.repository == 'mataroablog/mataroa'
     branches: [ main ]
 
 # Set permissions to allow deployment to ghcr.io
@@ -19,6 +18,7 @@ concurrency:
 
 jobs:
   push:
+    if: github.repository == 'mataroablog/mataroa'
     runs-on: ubuntu-24.04
 
     steps:
