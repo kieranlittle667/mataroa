@@ -143,11 +143,12 @@ class NewsletterTests(TestCase):
         self.assertEqual(blocked.status_code, 429)
         other = self.client.post(
             "/newsletter/",
-            {"email": "other-reader@example.com", "consent": "on"},
+            {"email": "reader-blocked@example.com", "consent": "on"},
             HTTP_X_REAL_IP="198.51.100.51",
         )
         self.assertEqual(other.status_code, 200)
         self.assertEqual(len(mail.outbox), 31)
+        self.assertEqual(mail.outbox[-1].to, ["reader-blocked@example.com"])
 
     def test_failed_confirmation_does_not_keep_pending_address(self):
         with patch(
