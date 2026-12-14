@@ -143,6 +143,8 @@ def subscribe(request):
             )
         attempts = cache.get(ipkey, 0)
         if attempts >= 30:
+            # No confirmation was sent, so allow this address to retry elsewhere.
+            cache.delete(key)
             return render_notice(
                 request,
                 "Please try later",
